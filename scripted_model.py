@@ -28,7 +28,9 @@ class ScriptedModel(Model):
             )
         else:
             text = json.dumps(
-                {
+                self.output
+                if isinstance(self.output, dict)
+                else {
                     "decision": "answer" if self.output is not None else "empty",
                     "net_usd": self.output,
                 }

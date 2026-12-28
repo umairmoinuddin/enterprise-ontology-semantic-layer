@@ -1,0 +1,6 @@
+@prefix ops: <urn:dispatch:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+ops:installedIn rdfs:domain ops:Lot ; rdfs:range ops:Module .
+ops:mountedIn rdfs:domain ops:Module ; rdfs:range ops:Rack .
+ops:fulfills rdfs:domain ops:Rack ; rdfs:range ops:OrderLine .
+ops:shipsOn rdfs:domain ops:OrderLine ; rdfs:range ops:Shipment .

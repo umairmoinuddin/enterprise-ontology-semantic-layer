@@ -1,0 +1,17 @@
+{"site":"west","source":"MES","key":"P1","revision":1,"at":"16:41","lot":"Q17","rack":"R1"}
+{"site":"west","source":"MES","key":"P2","revision":1,"at":"16:42","lot":"Q17","rack":"R1"}
+{"site":"west","source":"MES","key":"P3","revision":1,"at":"16:43","lot":"Q17","rack":"R2"}
+{"site":"west","source":"MES","key":"P4","revision":1,"at":"16:44","lot":"Q18","rack":"R3"}
+{"site":"east","source":"MES","key":"P1","revision":1,"at":"16:41","lot":"Q17","rack":"R1"}
+{"site":"west","source":"ERP","key":"L1","revision":1,"at":"16:45","rack":"R1","shipment":"S101","usd":480000}
+{"site":"west","source":"ERP","key":"L2","revision":1,"at":"16:46","rack":"R2","shipment":"S102","usd":320000}
+{"site":"west","source":"ERP","key":"L3","revision":1,"at":"16:47","rack":"R3","shipment":"S103","usd":240000}
+{"site":"west","source":"WMS","key":"S101","revision":1,"at":"16:48","state":"staged"}
+{"site":"west","source":"WMS","key":"S102","revision":1,"at":"16:48","state":"staged"}
+{"site":"west","source":"WMS","key":"S103","revision":1,"at":"16:48","state":"staged"}
+{"site":"west","source":"QA","key":"Q17","revision":1,"at":"16:49","state":"flagged"}
+{"site":"west","source":"WMS","key":"S102","revision":2,"at":"16:50","state":"departed"}
+{"site":"west","source":"WMS","key":"S102","revision":2,"at":"16:50","state":"departed"}
+{"site":"west","source":"WMS","key":"S102","revision":1,"at":"16:48","state":"staged"}
+{"site":"west","source":"MES","key":"P4","revision":2,"at":"16:44","lot":"Q17","rack":"R3"}
+{"site":"west","source":"WMS","key":"S101","revision":2,"at":"16:55","state":"held"}

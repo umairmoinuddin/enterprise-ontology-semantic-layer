@@ -1,107 +1,119 @@
 # Enterprise Ontology & Semantic Layer for AI Agents
 
-**How did an AI reporting tool get $350 in equipment sales when the entire business earned $290 in net revenue?** In this synthetic example, a headset qualifies as both audio equipment and portable equipment. A query that sums each matching path charges the same $130 order twice.
+## Eleven minutes before dispatch, a supplier flags a faulty lot
 
-![Two classification paths for the headset and one for the speaker. Counting orders gives $220 in equipment revenue.](revenue.gif)
+At 16:49, a server manufacturer learns that power modules from lot **Q17** may be defective. Trucks leave at 17:00. The supplier knows the lot number, the factory tracks racks, finance sees order lines and the loading dock scans shipments. The dispatch lead needs one answer.
 
-[Download the interactive explorer](https://raw.githubusercontent.com/umairmoinuddin/enterprise-ontology-semantic-layer/main/explorer.html) and open it locally. Select equipment, then audio. Both return $220 for Atlas. Only equipment has a duplicate path. [Inspect all 14 cases](evidence.json).
+**Which shipments can we still stop, which have left, and how much order value is affected?**
 
-## OpenAI Agents SDK and MCP
+[Download the interactive replay](https://github.com/umairmoinuddin/enterprise-ontology-semantic-layer/raw/refs/heads/main/dispatch.html) and open it locally. Press **Play** or step through six updates. The replay runs offline.
 
-**What happens if the agent picks the wrong number from a correct tool result?** The audit tool returns both $350 and $220. One explains the bug. Only the other belongs in the report.
+[![Final dispatch queue with module paths, shipment states and distinct order values](dispatch/preview.png)](https://github.com/umairmoinuddin/enterprise-ontology-semantic-layer/raw/refs/heads/main/dispatch.html)
 
-The [OpenAI Agents SDK runner](revenue_agent.py) asks for a structured decision. The [MCP server](revenue_mcp.py) supplies two read-only tools. The host records their actual responses so a model cannot pass the check by simply claiming it verified the amount.
+This is an independent engineering prototype with fictional events. It has a working streaming input, a local dashboard and a read-only OpenAI Agents SDK workflow backed by an MCP server. The operator retains control over shipment decisions.
 
-```mermaid
-flowchart LR
-  H[Host binds tenant and category] --> R[Agents SDK Runner]
-  R -->|MCP over stdio| M[Scoped evidence server]
-  M --> A[category_net · OWL membership]
-  M --> B[reconcile_net · recursive SQL]
-  A -->|2 orders · $220| G{Output guardrail}
-  B -->|3 paths · $350 raw · $220 distinct| G
-  R -->|Typed proposal| G
-  G -->|Both reads agree with proposal| P[Release verified amount]
-  G -->|Missing or conflicting evidence| X[Review without amount]
-```
+## What changed during the incident
 
-### Reproduce the failure
+| Evidence received | Operational decision | Still staged |
+|---|---|---:|
+| 16:49 · Quality flags Q17 | Request holds for S101 and S102. Two modules belong to the same $480,000 rack. | $800,000 |
+| 16:50 · S102 departs | Escalate to logistics. A warehouse hold can no longer stop this truck. | $480,000 |
+| Duplicate departure and older staging scan | Preserve the departure. A last-arrival rule would put S102 back in the queue. | $480,000 |
+| Late factory correction effective at 16:44 | P4 belongs to Q17. Add S103 to the queue. | $720,000 |
+| 16:55 · Warehouse confirms S101 is held | Monitor S101. Only S103 still needs a hold request. | **$240,000** |
 
-Use Python 3.12. The default run uses a [scripted model](scripted_model.py) with the real SDK, MCP subprocess, SQLite fixture and guardrail. It needs no API key.
+Adding every path gives **$1.52 million**. Counting each affected order line once gives **$1.04 million**. Of that, $480,000 is held, $320,000 has departed and $240,000 is staged. These are synthetic order values. Actual losses and savings are unknown.
 
-```sh
+## How the system works
+
+~~~mermaid
+flowchart TD
+    A[Quality alert] --> E[Validate events and select site]
+    B[Factory module assignments] --> E
+    C[ERP order lines] --> E
+    D[Warehouse scans] --> E
+    E --> F[Resolve source revisions]
+    F -->|Conflicting latest revision| X[Withhold and review]
+    F --> G[RDF lot to shipment paths]
+    G -->|Incomplete path| X
+    G --> H[SQL exposure by distinct order line]
+    H --> I[Snapshot with evidence ID]
+    I --> J[Local operations dashboard]
+    I --> K[Read-only MCP tools]
+    K --> L[OpenAI Agents SDK structured plan]
+    L --> M{Evidence still current and plan exact?}
+    M -->|No| X
+    M -->|Yes| N[Dispatcher reviews proposed actions]
+~~~
+
+**Ontology.** The [RDF schema](dispatch/lineage.ttl) gives identifiers a type and defines which relationships connect them. The [engine](dispatch/engine.py) follows each physical path from lot to module to rack to order line to shipment. A corrected installation changes which shipments qualify without changing the financial calculation.
+
+**Semantic layer.** [SQL](dispatch/exposure.sql) prices each affected line once, even when multiple modules point to it. Two different lines with the same price still count twice. The latest warehouse revision determines whether that value belongs in the staged queue.
+
+**Why use an agent?** For this fixed decision, the deterministic dashboard is sufficient. The agent is a second interface for an operator using a tool-enabled assistant. Its job is to assemble a review queue from evidence. The host owns the calculations, state transitions and acceptance rules. The example uses one bounded question and a deliberately narrow tool surface.
+
+## Run the incident
+
+Use Python 3.12 from the repository root. The default demo needs no API key or warehouse.
+
+~~~sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-agent.txt
-python revenue_agent.py
-```
-
-| Replay | What the model does | What the host releases |
-| --- | --- | --- |
-| `python revenue_agent.py` | Reads both tools and proposes $220 | Answer with two orders and three paths |
-| `python revenue_agent.py --challenge overcount` | Reads both tools and proposes $350 | Review, no amount |
-| `python revenue_agent.py --challenge skip-audit` | Proposes the correct $220 after just one read | Review, no amount |
-
-Both challenges intentionally exit with status 1. The [integration tests](test_revenue_agent.py) require the specific guardrail exception, so a broken server cannot pass a rejection test. They also cover a second tenant, reversed tool order, missing orders, repeated calls and disagreement between calculations.
-
-### Design decisions
-
-- **Bind scope before the run.** The host rejects unauthorized contexts and asks for clarification on “revenue” before starting MCP. Each process serves one tenant and category. Both tools take zero arguments. The CLI uses synthetic identities and provides no authentication.
-- **Keep evidence outside model text.** The server prepares both results at startup from the same fixture. The client checks the tool names, validates typed results and compares category and ontology fingerprint. Both calculations share the catalog, so incorrect source mappings can affect both.
-- **Bound the work.** The client permits one read per tool. The runner allows four turns and sets a 45-second deadline. Failures return a review decision. Tracing is disabled. The demo reports tool names, elapsed time and SDK token usage.
-- **Keep arithmetic in SQL.** A fixed dashboard can use the query directly. The SDK demonstrates how to enforce evidence requirements when a model has discretion over which tools to call and which amount to propose.
-
-To connect a local MCP client, use the virtual environment’s Python executable as the command and pass the absolute path to `revenue_mcp.py`, `atlas` and `equipment` as three arguments. The server uses stdio. Only the host runner enforces the final answer check.
-
-An optional billable run uses `python revenue_agent.py equipment --live-model MODEL_ID` with an OpenAI API key in the environment and a model supporting tools and structured outputs. The model receives synthetic summaries. The scripted tests measure enforcement, and live model accuracy remains unmeasured.
-
-## Inside the ontology calculation
-
-```mermaid
-flowchart TD
-  A[Agent requests metric and category] --> B[Host checks role and binds tenant]
-  B -->|Unsupported scope| X[Deny]
-  B -->|Ambiguous metric| Y[Ask gross or net]
-  B -->|Allowed| C[Validate order mappings and hierarchy with SHACL]
-  C --> D[Infer membership with OWL RL]
-  D --> E[Compare inferred membership with explicit paths]
-  E --> F[Keep distinct order IDs]
-  F --> G[Compute the metric with bound SQL]
-  G --> H[Return aggregate, unit, counts and ontology fingerprint]
-  E --> I[Local audit evidence]
-```
-
-The [tool](agent_tool.py) takes two arguments. The caller cannot supply a role, tenant, order list or SQL expression. The host supplies a trusted context. The CLI fixes that context to a fictional analyst. The [detailed report](revenue_scope.py) exposes paths for local review. The agent receives a summary.
-
-## Verify the underlying calculations
-
-After the setup above, run the direct function and compare the fixture results with the checked-in evidence.
-
-```sh
-python agent_tool.py --schema
-python agent_tool.py '{"metric":"net revenue","category":"equipment"}'
-python revenue_scope.py
+python -m dispatch.engine < dispatch/events.jsonl
+python -m dispatch.agent
 python -m unittest -v
-python evaluate.py > observed.json
-diff -u evidence.json observed.json
-```
+~~~
 
-## Does this require an ontology?
+The engine accepts newline-delimited JSON on standard input and flushes a new result after each in-scope event. The [sample feed](dispatch/events.jsonl) mixes two sites and four source systems. Delivery order and source timestamps differ intentionally.
 
-A recursive SQL query can solve this example too. The [comparison](evaluate.py) checks both approaches against hand-calculated labels for two fictional tenants and seven categories each.
+### Watch live changes locally
 
-| Calculation | Matches expected | Equipment for Atlas |
-| --- | ---: | ---: |
-| Sum every matching path | 12/14 | $350 |
-| [Recursive SQL](baseline.sql) with distinct orders | 14/14 | $220 |
-| OWL membership with governed SQL | 14/14 | $220 |
+In one terminal, start with the first 12 deliveries and open [the local dashboard](http://127.0.0.1:38754).
 
-The two overcounts occur in equipment for both tenants. These cases test the calculation, not general model accuracy. The benefit of the ontology is that multiple tools can share relationship rules, validation and evidence. For a single stable hierarchy, use the simpler SQL solution.
+~~~sh
+head -n 12 dispatch/events.jsonl > demo-feed.jsonl
+python -m dispatch.console --watch demo-feed.jsonl
+~~~
 
-**Try a policy change.** The [catalog test](test_ontology.py) adds setup to equipment without changing the metric. The subtotal rises to $290. The [equal-value test](test_agent.py) shows why removing duplicate dollar amounts would discard legitimate orders.
+In a second terminal in the same directory, append the remaining deliveries.
 
-## Deployment boundaries
+~~~sh
+tail -n +13 dispatch/events.jsonl | while IFS= read -r event; do
+  printf '%s\n' "$event" >> demo-feed.jsonl
+  sleep 3
+done
+~~~
 
-[Design and Snowflake migration](DESIGN.md) · [Schema](ontology/schema.ttl) · [Quality rules](ontology/shapes.ttl) · [Background](ORIGIN.md)
+The dashboard polls the local file every second. The staged amount should fall from $800,000 to $480,000, rise to $720,000 and finish at $240,000. The dashboard reads the deterministic projection directly. The agent runs separately on demand. To rebuild the standalone replay, run `python -m dispatch.console`.
 
-This independent prototype uses synthetic, whole-order classifications and a small trusted graph. The optional [Snowflake example](snowflake_demo.py) tests tenant totals only. It requires a separately installed Snowflake connector, a named sandbox connection and warehouse compute. It creates a session temporary table and can incur charges. Live ontology execution and access enforcement in Snowflake remain unverified.
+## OpenAI Agents SDK and MCP
+
+The [runner](dispatch/agent.py) starts a [local MCP server](dispatch/server.py) over stdio for one site and lot. The host supplies the scope. Neither tool accepts model-supplied arguments.
+
+| Tool | Evidence |
+|---|---|
+| `trace_lot` | Every physical path supporting the incident |
+| `shipment_state` | Shipment IDs, current states, unique line values and staged totals |
+
+The SDK output guardrail requires both tool results, compares every proposed action and amount with host rules, and rereads the feed to detect changes. The host rechecks before returning. Four turns, a 45-second deadline and a 100-path cap bound a run. Larger incidents go to review. No tool writes to a warehouse.
+
+| Try it | Expected result |
+|---|---|
+| `python -m dispatch.agent` | Request a hold for S103, escalate S102 and monitor S101 |
+| `python -m dispatch.agent --challenge departed` | Reject an attempt to hold a departed shipment |
+| `python -m dispatch.agent --challenge duplicate` | Reject the inflated $1.52 million total |
+| `python -m unittest test_dispatch.AgentCases.test_scan_during_run` | A new scan arrives after both reads. The previously correct answer is withheld. |
+
+The two challenge commands intentionally exit with status 1. They use scripted model turns with the real SDK, guardrail and MCP subprocess. For an optional billable run, set `OPENAI_API_KEY` in your environment and run `python -m dispatch.agent --live-model MODEL_ID --feed dispatch/events.jsonl` with a model supporting tools and structured output. Use synthetic data only. Live model accuracy has not been measured.
+
+## Evidence and limits
+
+- [Dispatch tests](test_dispatch.py) check 100 deterministic shuffles of the same feed for identical **final** state. Intermediate decisions can differ. Additional tests cover missing evidence, duplicate deliveries, conflicting revisions, equal prices, site isolation and mid-run changes.
+- [Local scale probe](dispatch/benchmark.py) · Run `python -m dispatch.benchmark --racks 10000`. One Python 3.13 ARM64 run generated and ingested 40,001 synthetic events in 0.093 seconds and projected 20,000 paths onto 10,000 lines in 0.551 seconds. This measures one in-memory batch. It excludes network, dashboard, model and per-event recomputation costs.
+- [Production design and failure boundaries](OPERATIONS.md) · Feed completeness, access control, scaling, human approval and rollback.
+- [Revenue reconciliation lab](REVENUE.md) · The original smaller example covers OWL RL inference, SHACL validation, recursive SQL and 14 synthetic comparisons. Its tests and explorer remain available.
+
+## Design references
+
+[GS1 EPCIS](https://ref.gs1.org/epcis/?show=classes) provides background on tracking physical events. The demo uses a compact custom schema. [OpenAI’s internal data agent](https://openai.com/index/inside-our-in-house-data-agent/) informed the emphasis on business context and scoped data access. [Anthropic’s guidance on building agents](https://www.anthropic.com/research/building-effective-agents) informed the choice to keep predictable steps in code. This example has no affiliation with either company.
