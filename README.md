@@ -20,6 +20,14 @@ At 16:49, a server manufacturer learns that power modules from lot **Q17** may b
 
 This is an independent engineering prototype with fictional events. It has a working streaming input, a local dashboard and a read-only OpenAI Agents SDK workflow backed by an MCP server. The operator retains control over shipment decisions.
 
+## My engineering decisions
+
+- **Design** — I designed a dispatch check that separates shipments the warehouse can still hold from those logistics must handle.
+- **Implementation** — I implemented [shipment tracking](dispatch/engine.py) and [read-only MCP tools](dispatch/server.py) that trace a flagged lot to affected orders.
+- **AI assistance** — I used AI to help build the prototype around synthetic warehouse events.
+- **What failed** — In the replay, an old staging scan arrived after departure. Using arrival order would put a departed truck back in the hold queue.
+- **Before production** — I’d require a fresh warehouse status check and an authorized operator’s confirmation immediately before placing any hold.
+
 ## What changed during the incident
 
 | Evidence received | Operational decision | Still staged |
