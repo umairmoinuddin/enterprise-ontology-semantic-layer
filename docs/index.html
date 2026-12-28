@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch review · West</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081422;color:#edfafc;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:1080px;margin:auto;padding:4vw}header,.bar,.metrics,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header,small,th{color:#8eb4ce;letter-spacing:.09em;text-transform:uppercase;font-size:12px;font-weight:700}header{border-bottom:1px solid #294457;padding-bottom:16px}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.035em;margin:24px 0 8px;line-height:1.15}p{color:#c0d3e4;margin:6px 0 18px}.metrics>div{flex:1;min-width:155px;background:#10263a;padding:16px;border-radius:10px;border-top:3px solid #57e3cf}strong{font-size:clamp(22px,3vw,32px);display:block}#staged,b{color:#57e3cf}.metrics>div:last-child{border-color:#ffbc71}#raw,.departed{color:#ffbc71}table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:12px 6px;border-bottom:1px solid #254054}td:last-child,th:last-child{text-align:right}section{overflow:auto;margin:16px 0}button{background:#173851;border:1px solid #3c637d;padding:10px 15px;border-radius:6px;font:inherit;color:white;cursor:pointer}button:hover,#play{background:#64e3d1;color:#061728}input{flex:1;accent-color:#64e3d1}#event,code{font:14px/1.6 monospace;color:#9ad7ff}aside{background:#112639;border-left:3px solid #6cbaff;margin:22px 0;padding:12px 16px}aside p{margin:4px 0}.staged{color:#64e3d1}.held{color:#b8a0ff}footer{font-size:13px;color:#94afc6;margin-top:20px}[hidden]{display:none!important}
+</style>
+<main><header><b>West hub / Lot Q17</b><span id="mode">Synthetic replay · 17:00 cutoff</span></header>
+<h1>Which shipments can we still stop?</h1>
+<p>Two power modules can lead to one order line. Count the line once, then check whether the truck has left.</p>
+<nav><button id="play">Play</button><button id="prev">Back</button><input aria-label="Event position" type="range" id="pos" min="0" max="5" value="0"><button id="next">Next</button><span id="step"></span></nav>
+<aside aria-live="polite"><div id="event"></div><p id="story"></p></aside>
+<div id="result"><div class="metrics"><div><small>Affected orders</small><strong id="total"></strong></div><div><small>Still staged</small><strong id="staged"></strong></div><div><small>Naive path sum</small><strong id="raw"></strong></div></div>
+<section><table><thead><tr><th>Shipment</th><th>Evidence · module → rack → line</th><th>State</th><th>Human review</th><th>Order value</th></tr></thead><tbody></tbody></table></section>
+<div class="bar"><small id="snap"></small><span>Read only · No holds issued</span></div></div>
+<footer>Amounts are affected order value in USD, not realized losses. Event times are source times. The replay advances in delivery order.</footer></main>
+<script>
+const frames=[{"status": "advisory", "site": "west", "lot": "Q17", "snapshot": "c0f54284b30cbc77cc819c08d8e397c4bdf1cc65c7ee5e6694b28d56616d8c4b", "paths": [["Q17", "P1", "R1", "L1", "S101"], ["Q17", "P2", "R1", "L1", "S101"], ["Q17", "P3", "R2", "L2", "S102"]], "shipments": [{"id": "S101", "state": "staged", "usd": 480000, "lines": 1}, {"id": "S102", "state": "staged", "usd": 320000, "lines": 1}], "exposure_usd": 800000, "staged_usd": 800000, "naive_usd": 1280000, "event": "QA / Q17 \u00b7 rev 1 \u00b7 16:49 \u00b7 updated"}, {"status": "advisory", "site": "west", "lot": "Q17", "snapshot": "4ab46d7713cacab64c7c938eb3c48060cc439b1711a0a6b3d9f00632c8eaf9f0", "paths": [["Q17", "P1", "R1", "L1", "S101"], ["Q17", "P2", "R1", "L1", "S101"], ["Q17", "P3", "R2", "L2", "S102"]], "shipments": [{"id": "S101", "state": "staged", "usd": 480000, "lines": 1}, {"id": "S102", "state": "departed", "usd": 320000, "lines": 1}], "exposure_usd": 800000, "staged_usd": 480000, "naive_usd": 1280000, "event": "WMS / S102 \u00b7 rev 2 \u00b7 16:50 \u00b7 updated"}, {"status": "advisory", "site": "west", "lot": "Q17", "snapshot": "4ab46d7713cacab64c7c938eb3c48060cc439b1711a0a6b3d9f00632c8eaf9f0", "paths": [["Q17", "P1", "R1", "L1", "S101"], ["Q17", "P2", "R1", "L1", "S101"], ["Q17", "P3", "R2", "L2", "S102"]], "shipments": [{"id": "S101", "state": "staged", "usd": 480000, "lines": 1}, {"id": "S102", "state": "departed", "usd": 320000, "lines": 1}], "exposure_usd": 800000, "staged_usd": 480000, "naive_usd": 1280000, "event": "WMS / S102 \u00b7 rev 2 \u00b7 16:50 \u00b7 duplicate"}, {"status": "advisory", "site": "west", "lot": "Q17", "snapshot": "4ab46d7713cacab64c7c938eb3c48060cc439b1711a0a6b3d9f00632c8eaf9f0", "paths": [["Q17", "P1", "R1", "L1", "S101"], ["Q17", "P2", "R1", "L1", "S101"], ["Q17", "P3", "R2", "L2", "S102"]], "shipments": [{"id": "S101", "state": "staged", "usd": 480000, "lines": 1}, {"id": "S102", "state": "departed", "usd": 320000, "lines": 1}], "exposure_usd": 800000, "staged_usd": 480000, "naive_usd": 1280000, "event": "WMS / S102 \u00b7 rev 1 \u00b7 16:48 \u00b7 late"}, {"status": "advisory", "site": "west", "lot": "Q17", "snapshot": "4e88ef750a632a6c293e81226eefb5c57be17478561a99cd143d959e5a1467e1", "paths": [["Q17", "P1", "R1", "L1", "S101"], ["Q17", "P2", "R1", "L1", "S101"], ["Q17", "P3", "R2", "L2", "S102"], ["Q17", "P4", "R3", "L3", "S103"]], "shipments": [{"id": "S101", "state": "staged", "usd": 480000, "lines": 1}, {"id": "S102", "state": "departed", "usd": 320000, "lines": 1}, {"id": "S103", "state": "staged", "usd": 240000, "lines": 1}], "exposure_usd": 1040000, "staged_usd": 720000, "naive_usd": 1520000, "event": "MES / P4 \u00b7 rev 2 \u00b7 16:44 \u00b7 updated"}, {"status": "advisory", "site": "west", "lot": "Q17", "snapshot": "c5ee02e6e253bbe488b78cf84bec295887ffee8cc7eb67f808c9e1d98ae49f3d", "paths": [["Q17", "P1", "R1", "L1", "S101"], ["Q17", "P2", "R1", "L1", "S101"], ["Q17", "P3", "R2", "L2", "S102"], ["Q17", "P4", "R3", "L3", "S103"]], "shipments": [{"id": "S101", "state": "held", "usd": 480000, "lines": 1}, {"id": "S102", "state": "departed", "usd": 320000, "lines": 1}, {"id": "S103", "state": "staged", "usd": 240000, "lines": 1}], "exposure_usd": 1040000, "staged_usd": 240000, "naive_usd": 1520000, "event": "WMS / S101 \u00b7 rev 2 \u00b7 16:55 \u00b7 updated"}], q=id=>document.getElementById(id),money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+const stories=['Quality flags Q17. Two modules on rack R1 point to the same $480,000 order line.','S102 has departed. Escalate it to logistics and remove it from the hold queue.','A duplicate scan arrives. Neither the amount nor the decision changes.','An older staging scan arrives after departure. Revision 2 still wins.','The factory corrects P4’s lot from Q18 to Q17. Add S103 to the hold queue.','The warehouse confirms a hold on S101. Only S103 still needs a hold request.']
+function draw(d,i){
+ q('result').hidden=d.status!=='advisory'
+ q('event').textContent=d.event||'Local feed · '+d.status
+ q('story').textContent=frames?stories[i]:d.reason|| (d.status==='waiting'?'Waiting for a quality alert.':'Latest valid source revisions. Review before acting.')
+ if(q('result').hidden)return
+ q('total').textContent=money(d.exposure_usd);q('staged').textContent=money(d.staged_usd);q('raw').textContent=money(d.naive_usd)
+ q('snap').textContent='Evidence snapshot / '+d.snapshot.slice(0,12)
+ const body=document.querySelector('tbody');body.replaceChildren()
+ for(const s of d.shipments){
+ const row=body.insertRow(),paths=d.paths.filter(p=>p[4]===s.id)
+ row.insertCell().textContent=s.id
+ const proofs=row.insertCell()
+ for(const p of paths){let line=document.createElement('code');line.textContent=p.slice(1,4).join(' → ');proofs.append(line,document.createElement('br'))}
+ const state=row.insertCell();state.textContent=s.state;state.className=s.state
+ row.insertCell().textContent={departed:'Escalate',held:'Monitor',staged:'Request hold'}[s.state]
+ row.insertCell().textContent=money(s.usd)
+ }}
+if(frames){
+ let i=0,timer
+ function stop(){clearInterval(timer);timer=null;q('play').textContent='Play'}
+ function go(n){i=Math.max(0,Math.min(n,frames.length-1));q('pos').value=i;q('step').textContent=(i+1)+' / '+frames.length;draw(frames[i],i);if(i===frames.length-1)stop()}
+ q('play').onclick=()=>{if(timer)return stop();if(i===frames.length-1)go(0);timer=setInterval(()=>go(i+1),3200);q('play').textContent='Pause'}
+ q('next').onclick=()=>{stop();go(i+1)};q('prev').onclick=()=>{stop();go(i-1)};q('pos').oninput=e=>{stop();go(+e.target.value)};q('pos').max=frames.length-1;go(0)
+}else{
+ document.querySelector('nav').hidden=true;q('result').hidden=true;q('mode').textContent='Local feed · West / Q17'
+ async function poll(){try{draw(await (await fetch('/snapshot',{signal:AbortSignal.timeout(3000)})).json())}catch{draw({status:'review',reason:'Feed disconnected. Pause decisions.'})}setTimeout(poll,1000)}poll()
+}
+</script></html>

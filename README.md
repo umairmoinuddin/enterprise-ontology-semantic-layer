@@ -1,5 +1,11 @@
 # Enterprise Ontology & Semantic Layer for AI Agents
 
+[Replay the dispatch decision](https://umairmoinuddin.github.io/enterprise-ontology-semantic-layer/) · [Project walkthroughs](https://github.com/umairmoinuddin/umairmoinuddin/blob/main/PROJECTS.md)
+
+**Enterprise AI architecture · MCP and connector architecture · Tool-calling evaluation**
+
+Advance the warehouse clock and watch which orders can still be held. The browser replays synthetic events. The server and agent integration run separately.
+
 ## Eleven minutes before dispatch, a supplier flags a faulty lot
 
 At 16:49, a server manufacturer learns that power modules from lot **Q17** may be defective. Trucks leave at 17:00. The supplier knows the lot number, the factory tracks racks, finance sees order lines and the loading dock scans shipments. The dispatch lead needs one answer.
