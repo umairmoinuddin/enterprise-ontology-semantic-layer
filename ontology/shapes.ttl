@@ -1,0 +1,15 @@
+@prefix r: <urn:revenue:> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+r:OrderShape a sh:NodeShape ; sh:targetClass r:Order ;
+    sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path r:classifiedAs ; sh:class r:Category ;
+        sh:minCount 1 ; sh:maxCount 1 ] .
+r:CategoryShape a sh:NodeShape ; sh:targetClass r:Category ;
+    sh:closed true ; sh:ignoredProperties (rdf:type) ;
+    sh:property [ sh:path r:directParent ; sh:class r:Category ] ;
+    sh:sparql [
+        sh:message "The category is its own ancestor." ;
+        sh:select "SELECT $this WHERE { $this <urn:revenue:directParent>+ $this }"
+    ] .

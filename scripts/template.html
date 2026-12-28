@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace a revenue answer</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1050px;padding:5vw 4vw;background:#081526;color:#eef8ff;font:18px/1.5 system-ui}h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.04em;margin:.3em 0}small{color:#60e6cd;font-weight:bold;letter-spacing:.12em}label{display:inline-grid;gap:6px;margin:0 22px 20px 0}select{background:#122d43;color:white;border:1px solid #5089ac;padding:10px 20px;font:inherit;border-radius:6px}section{display:flex;flex-wrap:wrap;gap:28px;border-block:1px solid #425770;padding:26px 0}article{flex:1;min-width:170px}b{display:block;font-size:42px;color:#65deb9}article:first-child b{color:#ffaf78}li{padding:8px 0}h2{font-size:24px}p{color:#c3d7e9}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<small>ENTERPRISE ONTOLOGY / SYNTHETIC DATA</small>
+<h1>Trace a revenue answer</h1>
+<p>Select a tenant and category. Follow each eligible order through the catalog and compare the two calculations.</p>
+<label>Tenant<select id="tenant"></select></label><label>Category<select id="category"></select></label>
+<div aria-live="polite"><section>
+<article>Sum by path<b id="naive"></b></article><article>Sum by order<b id="total"></b></article><article>Excess counted<b id="delta"></b></article>
+</section><h2 id="why"></h2><ul id="proof"></ul><p id="check"></p>
+<details><summary>Inspect the recorded case</summary><pre id="raw"></pre></details></div>
+<p>Offline replay of the bundled test cases. All tenants here are fictional. This viewer has no access controls or live connections.</p>
+<script>
+const data=__EVIDENCE__;
+const el=id=>document.getElementById(id);
+for (const key of ['tenant','category']){
+ const select=el(key);
+ for(const value of [...new Set(data.cases.map(c=>c[key]))].sort())select.add(new Option(value,value));
+ select.onchange=update;
+}
+el('category').value='equipment';
+function update(){
+ const c=data.cases.find(o=>o.tenant===el('tenant').value&&o.category===el('category').value);
+ const usd=v=>v===null?'No orders':'$'+v;
+ el('naive').textContent=usd(c.path_sum);
+ el('total').textContent=usd(c.value);
+ el('delta').textContent=c.value===null?'—':usd(c.path_sum-c.value);
+ const entries=Object.entries(c.paths);
+ el('why').textContent=!entries.length?'No matching orders':c.path_sum!==c.value?'Multiple paths point to the same order':'Each eligible order has one path';
+ el('proof').replaceChildren();
+ for(const [id,paths] of entries){
+  const li=document.createElement('li');
+  li.textContent='Order '+id+' · counted once';
+  for(const path of paths){const p=document.createElement('div');p.textContent=path.join(' → ');li.append(p)}
+  el('proof').append(li);
+ }
+ el('check').textContent='Recursive SQL after deduplication: '+usd(c.sql_distinct)+'  ·  Expected: '+usd(c.expected);
+ el('raw').textContent=JSON.stringify(c,null,2);
+}
+update()
+</script></html>

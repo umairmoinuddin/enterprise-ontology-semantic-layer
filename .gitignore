@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.env*
+.DS_Store
+*.pem
+*.p8
+node_modules/
+candidate.json
+observed.json

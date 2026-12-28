@@ -1,0 +1,243 @@
+{
+  "ontology_sha256": "d2ced2abd3cf7eda12d66790831227ede6a59503432168b66a84a84a4643a2be",
+  "cases": [
+    {
+      "tenant": "atlas",
+      "category": "headset",
+      "expected": 130,
+      "path_sum": 130,
+      "sql_distinct": 130,
+      "value": 130,
+      "paths": {
+        "1": [
+          [
+            "headset"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "atlas",
+      "category": "portable",
+      "expected": 130,
+      "path_sum": 130,
+      "sql_distinct": 130,
+      "value": 130,
+      "paths": {
+        "1": [
+          [
+            "headset",
+            "portable"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "atlas",
+      "category": "speaker",
+      "expected": 90,
+      "path_sum": 90,
+      "sql_distinct": 90,
+      "value": 90,
+      "paths": {
+        "2": [
+          [
+            "speaker"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "atlas",
+      "category": "setup",
+      "expected": 70,
+      "path_sum": 70,
+      "sql_distinct": 70,
+      "value": 70,
+      "paths": {
+        "3": [
+          [
+            "setup"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "atlas",
+      "category": "audio",
+      "expected": 220,
+      "path_sum": 220,
+      "sql_distinct": 220,
+      "value": 220,
+      "paths": {
+        "1": [
+          [
+            "headset",
+            "audio"
+          ]
+        ],
+        "2": [
+          [
+            "speaker",
+            "audio"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "atlas",
+      "category": "service",
+      "expected": 70,
+      "path_sum": 70,
+      "sql_distinct": 70,
+      "value": 70,
+      "paths": {
+        "3": [
+          [
+            "setup",
+            "service"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "atlas",
+      "category": "equipment",
+      "expected": 220,
+      "path_sum": 350,
+      "sql_distinct": 220,
+      "value": 220,
+      "paths": {
+        "1": [
+          [
+            "headset",
+            "audio",
+            "equipment"
+          ],
+          [
+            "headset",
+            "portable",
+            "equipment"
+          ]
+        ],
+        "2": [
+          [
+            "speaker",
+            "audio",
+            "equipment"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "cedar",
+      "category": "headset",
+      "expected": 500,
+      "path_sum": 500,
+      "sql_distinct": 500,
+      "value": 500,
+      "paths": {
+        "5": [
+          [
+            "headset"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "cedar",
+      "category": "portable",
+      "expected": 500,
+      "path_sum": 500,
+      "sql_distinct": 500,
+      "value": 500,
+      "paths": {
+        "5": [
+          [
+            "headset",
+            "portable"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "cedar",
+      "category": "speaker",
+      "expected": null,
+      "path_sum": null,
+      "sql_distinct": null,
+      "value": null,
+      "paths": {}
+    },
+    {
+      "tenant": "cedar",
+      "category": "setup",
+      "expected": 600,
+      "path_sum": 600,
+      "sql_distinct": 600,
+      "value": 600,
+      "paths": {
+        "4": [
+          [
+            "setup"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "cedar",
+      "category": "audio",
+      "expected": 500,
+      "path_sum": 500,
+      "sql_distinct": 500,
+      "value": 500,
+      "paths": {
+        "5": [
+          [
+            "headset",
+            "audio"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "cedar",
+      "category": "service",
+      "expected": 600,
+      "path_sum": 600,
+      "sql_distinct": 600,
+      "value": 600,
+      "paths": {
+        "4": [
+          [
+            "setup",
+            "service"
+          ]
+        ]
+      }
+    },
+    {
+      "tenant": "cedar",
+      "category": "equipment",
+      "expected": 500,
+      "path_sum": 1000,
+      "sql_distinct": 500,
+      "value": 500,
+      "paths": {
+        "5": [
+          [
+            "headset",
+            "audio",
+            "equipment"
+          ],
+          [
+            "headset",
+            "portable",
+            "equipment"
+          ]
+        ]
+      }
+    }
+  ],
+  "overcounts": 2
+}

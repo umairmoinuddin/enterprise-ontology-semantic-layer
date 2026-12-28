@@ -1,0 +1,8 @@
+@prefix r: <urn:revenue:> .
+r:equipment a r:Category .
+r:service a r:Category .
+r:portable a r:Category ; r:directParent r:equipment .
+r:audio a r:Category ; r:directParent r:equipment .
+r:headset a r:Category ; r:directParent r:audio, r:portable .
+r:speaker a r:Category ; r:directParent r:audio .
+r:setup a r:Category ; r:directParent r:service .

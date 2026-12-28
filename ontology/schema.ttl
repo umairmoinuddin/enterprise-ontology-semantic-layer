@@ -1,0 +1,11 @@
+@prefix r: <urn:revenue:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix sub: <http://www.w3.org/2000/01/rdf-schema#> .
+
+r:Order a owl:Class .
+r:Category a owl:Class .
+r:directParent a owl:ObjectProperty ; sub:subPropertyOf r:ancestor .
+r:ancestor a owl:TransitiveProperty .
+r:classifiedAs a owl:ObjectProperty ; sub:subPropertyOf r:inScope .
+r:inScope a owl:ObjectProperty ;
+    owl:propertyChainAxiom (r:classifiedAs r:ancestor) .
