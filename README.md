@@ -1,5 +1,7 @@
 # Enterprise Ontology & Semantic Layer for AI Agents
 
+[![Which orders can the warehouse still hold? Already held $480K, Departed $320K, Still staged $240K. Of $1.04M affected, only $240K still needs a hold request.](story.png)](https://umairmoinuddin.github.io/enterprise-ontology-semantic-layer/)
+
 [Replay the dispatch decision](https://umairmoinuddin.github.io/enterprise-ontology-semantic-layer/) · [Project walkthroughs](https://github.com/umairmoinuddin/umairmoinuddin/blob/main/PROJECTS.md)
 
 **Enterprise AI architecture · MCP and connector architecture · Tool-calling evaluation**
