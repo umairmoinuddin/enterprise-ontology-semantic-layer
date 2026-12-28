@@ -6,14 +6,56 @@
 
 [Download the interactive explorer](https://raw.githubusercontent.com/umairmoinuddin/enterprise-ontology-semantic-layer/main/explorer.html) and open it locally. Select equipment, then audio. Both return $220 for Atlas. Only equipment has a duplicate path. [Inspect all 14 cases](evidence.json).
 
-## What changed
+## OpenAI Agents SDK and MCP
 
-- **Situation** — The SQL ran successfully, but the category subtotal exceeded the company total.
-- **Task** — Let an agent ask for equipment revenue and explain which orders qualify.
-- **Action** — I used an ontology to determine membership and a semantic layer to define net revenue. I kept every supporting path for review and passed each order ID to SQL once.
-- **Result** — The headset contributes $130 and the speaker $90. The $70 setup service stays outside equipment. The figures reconcile to $290.
+**What happens if the agent picks the wrong number from a correct tool result?** The audit tool returns both $350 and $220. One explains the bug. Only the other belongs in the report.
 
-## How a tool call becomes an answer
+The [OpenAI Agents SDK runner](revenue_agent.py) asks for a structured decision. The [MCP server](revenue_mcp.py) supplies two read-only tools. The host records their actual responses so a model cannot pass the check by simply claiming it verified the amount.
+
+```mermaid
+flowchart LR
+  H[Host binds tenant and category] --> R[Agents SDK Runner]
+  R -->|MCP over stdio| M[Scoped evidence server]
+  M --> A[category_net · OWL membership]
+  M --> B[reconcile_net · recursive SQL]
+  A -->|2 orders · $220| G{Output guardrail}
+  B -->|3 paths · $350 raw · $220 distinct| G
+  R -->|Typed proposal| G
+  G -->|Both reads agree with proposal| P[Release verified amount]
+  G -->|Missing or conflicting evidence| X[Review without amount]
+```
+
+### Reproduce the failure
+
+Use Python 3.12. The default run uses a [scripted model](scripted_model.py) with the real SDK, MCP subprocess, SQLite fixture and guardrail. It needs no API key.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-agent.txt
+python revenue_agent.py
+```
+
+| Replay | What the model does | What the host releases |
+| --- | --- | --- |
+| `python revenue_agent.py` | Reads both tools and proposes $220 | Answer with two orders and three paths |
+| `python revenue_agent.py --challenge overcount` | Reads both tools and proposes $350 | Review, no amount |
+| `python revenue_agent.py --challenge skip-audit` | Proposes the correct $220 after just one read | Review, no amount |
+
+Both challenges intentionally exit with status 1. The [integration tests](test_revenue_agent.py) require the specific guardrail exception, so a broken server cannot pass a rejection test. They also cover a second tenant, reversed tool order, missing orders, repeated calls and disagreement between calculations.
+
+### Design decisions
+
+- **Bind scope before the run.** The host rejects unauthorized contexts and asks for clarification on “revenue” before starting MCP. Each process serves one tenant and category. Both tools take zero arguments. The CLI uses synthetic identities and provides no authentication.
+- **Keep evidence outside model text.** The server prepares both results at startup from the same fixture. The client checks the tool names, validates typed results and compares category and ontology fingerprint. Both calculations share the catalog, so incorrect source mappings can affect both.
+- **Bound the work.** The client permits one read per tool. The runner allows four turns and sets a 45-second deadline. Failures return a review decision. Tracing is disabled. The demo reports tool names, elapsed time and SDK token usage.
+- **Keep arithmetic in SQL.** A fixed dashboard can use the query directly. The SDK demonstrates how to enforce evidence requirements when a model has discretion over which tools to call and which amount to propose.
+
+To connect a local MCP client, use the virtual environment’s Python executable as the command and pass the absolute path to `revenue_mcp.py`, `atlas` and `equipment` as three arguments. The server uses stdio. Only the host runner enforces the final answer check.
+
+An optional billable run uses `python revenue_agent.py equipment --live-model MODEL_ID` with an OpenAI API key in the environment and a model supporting tools and structured outputs. The model receives synthetic summaries. The scripted tests measure enforcement, and live model accuracy remains unmeasured.
+
+## Inside the ontology calculation
 
 ```mermaid
 flowchart TD
@@ -31,14 +73,11 @@ flowchart TD
 
 The [tool](agent_tool.py) takes two arguments. The caller cannot supply a role, tenant, order list or SQL expression. The host supplies a trusted context. The CLI fixes that context to a fictional analyst. The [detailed report](revenue_scope.py) exposes paths for local review. The agent receives a summary.
 
-## Run locally
+## Verify the underlying calculations
 
-Use Python 3.12. No warehouse, API key or language model is required.
+After the setup above, run the direct function and compare the fixture results with the checked-in evidence.
 
 ```sh
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-ontology.txt
 python agent_tool.py --schema
 python agent_tool.py '{"metric":"net revenue","category":"equipment"}'
 python revenue_scope.py
@@ -46,8 +85,6 @@ python -m unittest -v
 python evaluate.py > observed.json
 diff -u evidence.json observed.json
 ```
-
-To integrate with an agent runtime, register the specification from `definition()` and call `invoke(db, context, arguments)` from the host. Keep the connection and identity outside model arguments. Ask for clarification on ambiguous requests. Treat denied, empty and invalid requests separately. Stop on validation errors. The demo does not authenticate callers or run a live model.
 
 ## Does this require an ontology?
 
