@@ -107,6 +107,29 @@ The SDK output guardrail requires both tool results, compares every proposed act
 
 The two challenge commands intentionally exit with status 1. They use scripted model turns with the real SDK, guardrail and MCP subprocess. For an optional billable run, set `OPENAI_API_KEY` in your environment and run `python -m dispatch.agent --live-model MODEL_ID --feed dispatch/events.jsonl` with a model supporting tools and structured output. Use synthetic data only. Live model accuracy has not been measured.
 
+## Autoresearch experiment · Can we skip a graph rebuild without missing a truck?
+
+A departure changes the warehouse state of a shipment. It rarely changes which modules went into a rack. I tested whether reusing the physical paths between scans could speed up the dispatch queue **without ever changing a decision**.
+
+I adapted [Karpathy’s autoresearch](https://github.com/karpathy/autoresearch) into a CPU experiment. The [editable candidate](research/candidate.py) competes against a fixed reference. The [evaluator](research/evaluate.py) checks every emitted decision, including evidence IDs and paths, before accepting a speedup. A mismatch disqualifies a variant even if the final totals eventually agree.
+
+| Variant · 64 racks | Median for 78 updates | Per-update p95 | Decision |
+|---|---:|---:|---|
+| Rebuild the graph | 271.166 ms | 5.014 ms | Reference |
+| Ignore factory corrections | — | — | Rejected at delivery 16. Missed the P4 correction. |
+| Reuse row encodings | 260.074 ms | 4.841 ms | Discarded. Less than 5% faster. |
+| Reuse paths until factory or order data changes | 31.648 ms | 0.415 ms | Kept |
+| Reuse both paths and row encodings | 20.673 ms | 0.243 ms | Best in this run |
+
+**Confirmation on 128 racks** · Median compute time for the 78 updates fell from **546.614 ms to 37.678 ms** on a second synthetic trace, about **14.5× faster**. This is one local Python 3.13 ARM64 experiment with a five-second budget per eligible variant. These figures exclude initial graph construction, network, agent and UI time. The deployed default remains the reference engine.
+
+~~~sh
+python -m research.evaluate --seconds 5
+python -m research.replay < dispatch/events.jsonl
+~~~
+
+The first command searches four predefined variants. The second runs the candidate beside the reference and stops on disagreement. [Recorded results](research/results.json) · [Coding agent instructions and measurement limits](research/program.md) · [Regression tests](test_research.py)
+
 ## Evidence and limits
 
 - [Dispatch tests](test_dispatch.py) check 100 deterministic shuffles of the same feed for identical **final** state. Intermediate decisions can differ. Additional tests cover missing evidence, duplicate deliveries, conflicting revisions, equal prices, site isolation and mid-run changes.

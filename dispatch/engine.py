@@ -116,13 +116,19 @@ class Stream:
         self.rows[key] = event
         return "updated"
 
+    def paths(self):
+        return lineage(self.rows, self.lot)
+
+    def encoded(self, key):
+        return self.rows[key].model_dump_json().encode()
+
     def decision(self):
         if self.conflicts:
             return {"status": "review", "reason": "conflicting revisions"}
         if ("QA", self.lot) not in self.rows:
             return {"status": "waiting"}
         try:
-            paths = lineage(self.rows, self.lot)
+            paths = self.paths()
             facts = [
                 (line, ship, self.rows["WMS", ship].state, self.rows["ERP", line].usd)
                 for _, _, _, line, ship in paths
@@ -139,7 +145,7 @@ class Stream:
             SCHEMA_BYTES + SQL.encode() + self.site.encode() + b"/" + self.lot.encode()
         )
         for key in sorted(self.rows):
-            fingerprint.update(self.rows[key].model_dump_json().encode())
+            fingerprint.update(self.encoded(key))
         return dict(
             status="advisory",
             site=self.site,

@@ -1,6 +1,7 @@
 import json
 import sqlite3
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from agent_tool import definition, invoke
@@ -45,7 +46,7 @@ class AgentContract(unittest.TestCase):
         self.assertEqual((result["status"], result["value"]), ("empty", None))
 
     def test_equal_amounts(self):
-        with sqlite3.connect(":memory:") as db:
+        with closing(sqlite3.connect(":memory:")) as db:
             db.executescript(Path(__file__).with_name("fixture.sql").read_text())
             db.execute("UPDATE demo_orders SET gross_usd=130 WHERE order_id=2")
             self.assertEqual(report(db, self.ctx, "net revenue", "equipment")["rows"],

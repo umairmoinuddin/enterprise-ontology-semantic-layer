@@ -18,4 +18,5 @@ jobs:
       - run: python scripts/build_explorer.py
       - run: python -m dispatch.console
       - run: python -m dispatch.agent
+      - run: python -m research.replay < dispatch/events.jsonl > /dev/null
       - run: git diff --exit-code -- explorer.html dispatch.html

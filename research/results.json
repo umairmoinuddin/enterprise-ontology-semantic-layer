@@ -1,0 +1,52 @@
+{
+  "python": "3.13.9",
+  "machine": "arm64",
+  "candidate_sha256": "2cb1c70d7fa9a73fa9b24ed102a520a02ec8ff5f086f8865fd03111ed433492c",
+  "seconds_per_variant": 5,
+  "racks": 64,
+  "updates": 78,
+  "trials": {
+    "reference": {
+      "passes": 19,
+      "median_ms": 271.166,
+      "p95_ms": 5.014
+    },
+    "stale_cache": {
+      "decision": "reject",
+      "reason": "fixture 0, delivery 16 (MES P4)"
+    },
+    "row_bytes": {
+      "passes": 19,
+      "median_ms": 260.074,
+      "p95_ms": 4.841,
+      "decision": "discard"
+    },
+    "lineage": {
+      "passes": 132,
+      "median_ms": 31.648,
+      "p95_ms": 0.415,
+      "decision": "keep"
+    },
+    "combined": {
+      "passes": 188,
+      "median_ms": 20.673,
+      "p95_ms": 0.243,
+      "decision": "keep"
+    }
+  },
+  "winner": "combined",
+  "confirmation_racks": 128,
+  "confirmation": {
+    "reference": {
+      "passes": 9,
+      "median_ms": 546.614,
+      "p95_ms": 8.163
+    },
+    "winner": {
+      "passes": 103,
+      "median_ms": 37.678,
+      "p95_ms": 0.492
+    }
+  },
+  "accepted": true
+}
